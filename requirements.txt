@@ -1,0 +1,9 @@
+pandas>=3.0
+numpy>=2.0
+scikit-learn>=1.9
+matplotlib>=3.11
+joblib>=1.6
+jupyter
+nbconvert
+streamlit>=1.67
+reportlab>=5.0

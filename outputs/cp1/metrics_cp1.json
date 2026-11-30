@@ -1,0 +1,98 @@
+{
+  "dataset": {
+    "file": "..\\data\\UCI_Credit_Card.csv",
+    "rows": 30000,
+    "rows_bersih": 30000,
+    "cols_awal": 25,
+    "cols_akhir": 24,
+    "missing": 0,
+    "duplikat_baris_utuh": 0,
+    "positif": 6636,
+    "prevalence": 0.2212
+  },
+  "pembersihan": {
+    "id_unik": 30000,
+    "education_0": 14,
+    "education_5": 280,
+    "education_6": 51,
+    "education_digabung_ke_4": 345,
+    "marriage_0_ke_3": 54,
+    "bill_neg_values": 3932,
+    "bill_neg_rows": 1930,
+    "pasangan_profil_identik": 35,
+    "profil_identik_setelah_id_dibuang": 70,
+    "shape_akhir": [
+      30000,
+      24
+    ]
+  },
+  "split": {
+    "n_train": 24000,
+    "n_test": 6000,
+    "prev_train": 0.22120833333333334,
+    "prev_test": 0.22116666666666668,
+    "random_state": 42,
+    "test_size": 0.2
+  },
+  "cv": {
+    "dummy": {
+      "roc_auc": {
+        "mean": 0.49796033479207386,
+        "std": 0.005432667758877408
+      },
+      "f1": {
+        "mean": 0.21731013587905273,
+        "std": 0.008456760512848995
+      },
+      "average_precision": {
+        "mean": 0.22057306218314068,
+        "std": 0.0017752576933632443
+      },
+      "neg_brier_score": {
+        "mean": -0.3451666666666666,
+        "std": 0.0037799728100139144
+      }
+    },
+    "logreg": {
+      "roc_auc": {
+        "mean": 0.7272141470215824,
+        "std": 0.012934683228531883
+      },
+      "f1": {
+        "mean": 0.36556193919093966,
+        "std": 0.016353805583372762
+      },
+      "average_precision": {
+        "mean": 0.506826998073096,
+        "std": 0.013864282040086915
+      },
+      "neg_brier_score": {
+        "mean": -0.14439288014159551,
+        "std": 0.001792525694265079
+      }
+    },
+    "train_fit_logreg": {
+      "f1": 0.37042214145932345,
+      "roc_auc": 0.7296268650978234
+    }
+  },
+  "uji": {
+    "Dummy (stratified)": {
+      "roc_auc": 0.4951353564569733,
+      "f1": 0.21263715474839198,
+      "average_precision": 0.21954867612038642,
+      "brier": 0.3468333333333333
+    },
+    "LogReg (baseline)": {
+      "roc_auc": 0.7101186230572105,
+      "f1": 0.362116991643454,
+      "average_precision": 0.4950702316565434,
+      "brier": 0.14655606845934432
+    }
+  },
+  "selisih": {
+    "auc_uji_minus_cv_logreg": -0.01709552396437186,
+    "auc_uji_minus_dummy_logreg": 0.2149832666002372,
+    "akurasi_mayoritas": 0.7787999999999999
+  }
+}
