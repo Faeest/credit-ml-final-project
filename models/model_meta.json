@@ -1,0 +1,107 @@
+{
+  "version": "1.0.0",
+  "dataset": "UCI_Credit_Card.csv",
+  "target": "default",
+  "n_train": 24000,
+  "n_test": 6000,
+  "model_terpilih": "M2",
+  "cv": [
+    {
+      "model": "B1",
+      "deskripsi": "Dummy stratified (kontrol)",
+      "roc_auc_mean": 0.4979603348,
+      "roc_auc_std": 0.0054326678,
+      "f1_mean": 0.2173101359,
+      "f1_std": 0.0084567605,
+      "average_precision_mean": 0.2205730622,
+      "average_precision_std": 0.0017752577,
+      "brier_mean": 0.3451666667,
+      "brier_std": 0.0037799728,
+      "auc_folds": "0.504719;0.495515;0.494306;0.492492;0.502770"
+    },
+    {
+      "model": "B2",
+      "deskripsi": "LogReg polos (baseline CP1)",
+      "roc_auc_mean": 0.727214147,
+      "roc_auc_std": 0.0129346832,
+      "f1_mean": 0.3655619392,
+      "f1_std": 0.0163538056,
+      "average_precision_mean": 0.5068269981,
+      "average_precision_std": 0.013864282,
+      "brier_mean": 0.1443928801,
+      "brier_std": 0.0017925257,
+      "auc_folds": "0.742853;0.729666;0.709324;0.720093;0.734135"
+    },
+    {
+      "model": "M1",
+      "deskripsi": "LogReg + fitur turunan",
+      "roc_auc_mean": 0.7583217025,
+      "roc_auc_std": 0.0087431704,
+      "f1_mean": 0.4070145268,
+      "f1_std": 0.0159515871,
+      "average_precision_mean": 0.5110678298,
+      "average_precision_std": 0.0171385688,
+      "brier_mean": 0.1403039558,
+      "brier_std": 0.0022802889,
+      "auc_folds": "0.767516;0.761156;0.746675;0.751907;0.764355"
+    },
+    {
+      "model": "M2",
+      "deskripsi": "Random Forest 400 pohon",
+      "roc_auc_mean": 0.7861173816,
+      "roc_auc_std": 0.004473699,
+      "f1_mean": 0.4759288869,
+      "f1_std": 0.004070907,
+      "average_precision_mean": 0.5628333901,
+      "average_precision_std": 0.0062769941,
+      "brier_mean": 0.1331957331,
+      "brier_std": 0.0011742925,
+      "auc_folds": "0.784072;0.786834;0.779501;0.790205;0.789974"
+    },
+    {
+      "model": "M3",
+      "deskripsi": "HistGradient Boosting",
+      "roc_auc_mean": 0.78179092,
+      "roc_auc_std": 0.0052034,
+      "f1_mean": 0.4758873414,
+      "f1_std": 0.0062359952,
+      "average_precision_mean": 0.5590612557,
+      "average_precision_std": 0.0059606847,
+      "brier_mean": 0.1340631425,
+      "brier_std": 0.0008776702,
+      "auc_folds": "0.779222;0.782892;0.774233;0.785157;0.787451"
+    }
+  ],
+  "test": {
+    "model": "M2",
+    "n_uji": 6000,
+    "roc_auc": 0.778363286,
+    "f1": 0.4596456693,
+    "average_precision": 0.5592786378,
+    "brier": 0.1348737563
+  },
+  "threshold_review": 0.1453979549390889,
+  "threshold_reject": 0.2637541895376163,
+  "top_drivers": [
+    [
+      "PAY_0",
+      0.081682
+    ],
+    [
+      "LIMIT_BAL",
+      0.025946
+    ],
+    [
+      "PAY_2",
+      0.014886
+    ],
+    [
+      "PAY_3",
+      0.011274
+    ],
+    [
+      "BILL_AMT1",
+      0.011193
+    ]
+  ]
+}
