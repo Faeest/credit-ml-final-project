@@ -11,7 +11,7 @@ Streamlit.
 - Metrik evaluasi yang sadar kelas minoritas: ROC-AUC, PR-AUC, confusion matrix, biaya FN vs FP.
 - Pemilihan model + hyperparameter tuning, ensemble, dan **kalibrasi probabilitas**.
 - **Penentuan ambang keputusan** (threshold) sebagai kebijakan risiko, bukan kebenaran statistik.
-- Interpretasi lokal sederhana (perturbasi ±10%) untuk menjelaskan dua isian paling berpengaruh.
+- Interpretasi lokal sederhana (satu kode untuk kolom berkode, ±10% untuk nominal) untuk menjelaskan dua isian paling berpengaruh.
 - Etika dan keterbatasan: atribut SEX/MARRIAGE/EDUCATION sebagai proksi, data lama, bukan keputusan otomatis.
 
 ## Dataset

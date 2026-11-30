@@ -1,0 +1,17 @@
+[
+  {
+    "anggota": "Faiz Ramadhan (241111011)",
+    "bagian": "Data bersih, justifikasi split, baseline, metrics CP1",
+    "hash": "dcd2f26"
+  },
+  {
+    "anggota": "Dico Havianto (241111017)",
+    "bagian": "Kandidat model, CV berpasangan, analisis error, artefak",
+    "hash": "4814ee2"
+  },
+  {
+    "anggota": "Ahmad Syakir Lathifuddin (241111026)",
+    "bagian": "Prototipe Streamlit, validasi isian, README",
+    "hash": "0d6b436"
+  }
+]
