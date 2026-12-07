@@ -121,3 +121,20 @@ Semua angka dari eksekusi notebook (seed 42); detail di `outputs/cp1/metrics_cp1
 - Ambang `threshold_review` dan `threshold_reject` adalah **setelan kebijakan**, bukan kebenaran mutlak;
   ubah hanya bersama perhitungan dampaknya pada data validasi.
 - Prototipe ini alat bantu penyaringan awal, bukan keputusan kredit otomatis.
+
+## Kontrak data, log, dan etika
+
+- **Kontrak dan validasi input (8 isian)**: `validate()` di `app.py` memeriksa seluruh 8 isian
+  sebelum inferensi: `LIMIT_BAL` (`(0, 1.000.000]`), `AGE` (bilangan bulat `18..100`), `SEX`
+  (bilangan bulat `{1, 2}`), `EDUCATION` (bilangan bulat `{1, 2, 3, 4}`), `MARRIAGE` (bilangan
+  bulat `{1, 2, 3}`), `PAY_0` (bilangan bulat `-2..8`), `BILL_AMT1` (`[0, 1.000.000]`), dan
+  `PAY_AMT1` (`[0, 1.000.000]`). Kolom UCI 350 lain yang tidak diisi di formulir diisi dengan
+  nilai default dari artefak model.
+- **Log prediksi lokal aman-privasi**: setiap prediksi dari UI mencatat satu baris JSON ke
+  `logs/prediksi.jsonl` (dapat diarahkan lewat `PRED_LOG_PATH`; diabaikan di `.gitignore`) yang
+  hanya berisi `timestamp` (UTC ISO-8601), `model_version`, `probability`, dan `decision` — tanpa
+  data mentah pemohon atau PII. Kegagalan penulisan log (`OSError`) tidak menghentikan UI.
+- **Pertimbangan etika (`SEX`, `MARRIAGE`)**: kolom sensitif `SEX` dan `MARRIAGE` tetap
+  disertakan agar fitur masukan konsisten dengan dataset tolok ukur UCI 350 (2005), namun
+  ditandai sebagai atribut berisiko proksi yang memerlukan peninjauan manusia dan tidak boleh
+  dipakai sebagai dasar penolakan otomatis.

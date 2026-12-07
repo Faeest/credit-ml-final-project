@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Poster P14 — Credit ML Final Project (Kelompok Solid)</title>
+  <style>
+    @page {
+      size: A3 landscape;
+      margin: 12mm;
+    }
+
+    :root {
+      --bg: #f6f4ef;
+      --paper: #ffffff;
+      --ink: #181a1f;
+      --muted: #525866;
+      --line: #d8d4ca;
+      --accent: #1b4d3e;
+      --accent-soft: #e8f0ec;
+      --warn: #8a3b12;
+      --warn-soft: #fbf1eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      font-size: 9.4pt;
+      line-height: 1.38;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .poster {
+      width: 396mm;
+      height: 273mm;
+      margin: 0 auto;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      padding: 8mm 9mm;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 5.5mm;
+    }
+
+    /* Header */
+    .header {
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 4mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 10mm;
+    }
+
+    .kicker {
+      font-size: 8pt;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.5mm;
+    }
+
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 20pt;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .subtitle {
+      font-size: 9.5pt;
+      color: var(--muted);
+      margin-top: 1.5mm;
+    }
+
+    .meta-box {
+      text-align: right;
+      font-size: 8.5pt;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .meta-box strong {
+      font-weight: 700;
+    }
+
+    .meta-box .repo {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 7.8pt;
+      color: var(--accent);
+      margin-top: 1mm;
+    }
+
+    /* Main 3-column editorial grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.25fr 1.1fr;
+      gap: 6mm;
+      min-height: 0;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 5mm;
+      min-height: 0;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      background: var(--paper);
+      padding: 4.5mm 5mm;
+      break-inside: avoid;
+    }
+
+    .card--accent {
+      background: var(--accent-soft);
+      border-color: #bfd3ca;
+    }
+
+    .card--warn {
+      background: var(--warn-soft);
+      border-color: #e6c6b3;
+    }
+
+    .card--grow {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 11.2pt;
+      font-weight: 700;
+      color: var(--ink);
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 1.8mm;
+      margin-bottom: 2.8mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .sec-num {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 8.2pt;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .card--warn h2 .sec-num {
+      color: var(--warn);
+    }
+
+    ul {
+      padding-left: 4.2mm;
+    }
+
+    li {
+      margin-bottom: 1.4mm;
+    }
+
+    li:last-child {
+      margin-bottom: 0;
+    }
+
+    code, .mono {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 8.3pt;
+      background: rgba(24, 26, 31, 0.055);
+      padding: 0.2mm 1mm;
+      border-radius: 2px;
+    }
+
+    /* Stat strip */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2.5mm;
+      margin-bottom: 2.8mm;
+    }
+
+    .stat {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      padding: 2.2mm 2.5mm;
+    }
+
+    .stat-label {
+      font-size: 7.4pt;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .stat-val {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 10.5pt;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 0.5mm;
+    }
+
+    /* Threshold badges */
+    .zone-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5mm;
+      margin-top: 2.5mm;
+    }
+
+    .zone {
+      border-left: 3px solid var(--accent);
+      background: rgba(255, 255, 255, 0.72);
+      padding: 2mm 2.5mm;
+      font-size: 8.5pt;
+    }
+
+    .zone--reject {
+      border-left-color: var(--warn);
+    }
+
+    /* Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.1pt;
+      margin-top: 1mm;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 1.6mm 1.4mm;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th:first-child, td:first-child,
+    th:nth-child(2), td:nth-child(2) {
+      text-align: left;
+    }
+
+    th {
+      font-size: 7.5pt;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      border-bottom: 1.5px solid var(--ink);
+    }
+
+    tr.row-winner {
+      background: var(--accent-soft);
+      font-weight: 700;
+    }
+
+    .callout {
+      margin-top: 2.5mm;
+      padding: 2.2mm 2.8mm;
+      background: var(--bg);
+      border-left: 3px solid var(--accent);
+      font-size: 8.4pt;
+    }
+
+    /* Prototype image */
+    .proto-frame {
+      flex: 1;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      padding: 2mm;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .proto-frame img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .caption {
+      font-size: 7.8pt;
+      color: var(--muted);
+      margin-top: 1.8mm;
+    }
+
+    /* Pending placeholder box */
+    .pending-box {
+      border: 1.5px dashed var(--muted);
+      background: var(--bg);
+      padding: 3.5mm 4mm;
+      font-size: 8.8pt;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--line);
+      padding-top: 2.5mm;
+      display: flex;
+      justify-content: space-between;
+      font-size: 7.9pt;
+      color: var(--muted);
+    }
+
+    @media print {
+      html, body {
+        background: #ffffff;
+      }
+      .poster {
+        border: none;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="poster">
+    <!-- HEADER -->
+    <header class="header">
+      <div>
+        <div class="kicker">Poster Proyek Akhir Machine Learning — Pertemuan 14</div>
+        <h1>Triase Risiko Gagal Bayar Kartu Kredit (<code>credit-ml-final-project</code>)</h1>
+        <p class="subtitle">Model terpilih <strong>M2 (Random Forest 400 pohon, v1.0.0)</strong> berbasis dataset UCI #350 untuk dukungan keputusan analis kredit</p>
+      </div>
+      <div class="meta-box">
+        <div><strong>Kelompok Solid</strong> — Kelas <strong>IF24KB53-A</strong></div>
+        <div>Faiz Ramadhan (<code>241111011</code>) · Dico Havianto (<code>241111017</code>) · Ahmad Syakir Lathifuddin (<code>241111026</code>)</div>
+        <div class="repo">https://github.com/Faeest/credit-ml-final-project</div>
+      </div>
+    </header>
+
+    <!-- BODY GRID -->
+    <section class="grid">
+      <!-- COLUMN 1: MASALAH & DATA -->
+      <div class="col">
+        <article class="card card--accent">
+          <h2><span>1. Masalah &amp; Pengguna</span><span class="sec-num">01</span></h2>
+          <ul>
+            <li><strong>Pengguna target:</strong> Analis kredit / <em>underwriter</em> yang menyaring permohonan atau profil tagihan berisiko gagal bayar bulan berikutnya (<code>default = 1</code>).</li>
+            <li><strong>Asimetri biaya bisnis:</strong> <em>False Negative</em> (meloloskan calon gagal bayar) menimbulkan kerugian pokok kredit jauh lebih tinggi daripada <em>False Positive</em> (biaya tinjauan manual).</li>
+            <li><strong>Pendorong risiko teratas (<em>top drivers</em>):</strong> <code>PAY_0</code> (<code>0.0817</code>), <code>LIMIT_BAL</code> (<code>0.0259</code>), <code>PAY_2</code> (<code>0.0149</code>), <code>PAY_3</code> (<code>0.0113</code>), <code>BILL_AMT1</code> (<code>0.0112</code>).</li>
+          </ul>
+          <div class="zone-row">
+            <div class="zone">
+              <strong>Tinjau (OOF Recall ≥ 0.80)</strong><br>
+              <code>threshold_review = 0.1454</code>
+            </div>
+            <div class="zone zone--reject">
+              <strong>Tolak (OOF F1-maks)</strong><br>
+              <code>threshold_reject = 0.2638</code>
+            </div>
+          </div>
+        </article>
+
+        <article class="card card--grow">
+          <h2><span>2. Data &amp; Pembersihan</span><span class="sec-num">02</span></h2>
+          <div class="stats">
+            <div class="stat">
+              <div class="stat-label">Dimensi</div>
+              <div class="stat-val">30.000 × 24</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Target Default</div>
+              <div class="stat-val">22,12% (6.636)</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Missing / Dup</div>
+              <div class="stat-val">0 / 0</div>
+            </div>
+          </div>
+          <ul>
+            <li><strong>Dataset:</strong> UCI 350 <em>Default of Credit Card Clients</em> (Taiwan 2005, CC BY 4.0), awal <code>30.000 × 25</code>.</li>
+            <li><strong>Pembersihan terverifikasi:</strong>
+              <ul>
+                <li><code>ID</code> dibuang (30.000 nilai unik) → <code>24</code> kolom.</li>
+                <li><code>EDUCATION</code> kode <code>0</code> (14), <code>5</code> (280), <code>6</code> (51) digabung ke <code>4</code> (total <code>345</code> baris).</li>
+                <li><code>MARRIAGE</code> kode <code>0</code> digabung ke <code>3</code> (<code>54</code> baris).</li>
+                <li><code>BILL_AMT1..6</code> bernilai negatif (<code>3.932</code> nilai pada <code>1.930</code> baris) di-<em>clip</em> ke <code>0</code>.</li>
+              </ul>
+            </li>
+            <li><strong>Pembagian data:</strong> <em>Stratified holdout</em> 80/20 (<code>24.000</code> latih / <code>6.000</code> uji, <code>random_state=42</code>; data uji disentuh 1×), validasi <code>StratifiedKFold(5)</code> di data latih.</li>
+          </ul>
+        </article>
+      </div>
+
+      <!-- COLUMN 2: BENCHMARK & PROTOTIPE -->
+      <div class="col">
+        <article class="card">
+          <h2><span>3. Baseline vs Kandidat (CV 5-Fold) &amp; Uji Holdout</span><span class="sec-num">03</span></h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Deskripsi</th>
+                <th>ROC-AUC</th>
+                <th>F1</th>
+                <th>AP</th>
+                <th>Brier</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>B1</td>
+                <td>Dummy stratified</td>
+                <td>0.4980 ± 0.0054</td>
+                <td>0.2173 ± 0.0085</td>
+                <td>0.2206 ± 0.0018</td>
+                <td>0.3452 ± 0.0038</td>
+              </tr>
+              <tr>
+                <td>B2</td>
+                <td>LogReg polos (CP1)</td>
+                <td>0.7272 ± 0.0129</td>
+                <td>0.3656 ± 0.0164</td>
+                <td>0.5068 ± 0.0139</td>
+                <td>0.1444 ± 0.0018</td>
+              </tr>
+              <tr>
+                <td>M1</td>
+                <td>LogReg + fitur turunan</td>
+                <td>0.7583 ± 0.0087</td>
+                <td>0.4070 ± 0.0160</td>
+                <td>0.5111 ± 0.0171</td>
+                <td>0.1403 ± 0.0023</td>
+              </tr>
+              <tr class="row-winner">
+                <td>M2</td>
+                <td>RF 400 pohon (terpilih)</td>
+                <td>0.7861 ± 0.0045</td>
+                <td>0.4759 ± 0.0041</td>
+                <td>0.5628 ± 0.0063</td>
+                <td>0.1332 ± 0.0012</td>
+              </tr>
+              <tr>
+                <td>M3</td>
+                <td>HistGradient Boosting</td>
+                <td>0.7818 ± 0.0052</td>
+                <td>0.4759 ± 0.0062</td>
+                <td>0.5591 ± 0.0060</td>
+                <td>0.1341 ± 0.0009</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="callout">
+            <strong>Evaluasi Uji Holdout M2 (<code>n = 6.000</code>):</strong>
+            <code>ROC-AUC 0.7784</code> · <code>F1 0.4596</code> · <code>AP 0.5593</code> · <code>Brier 0.1349</code><br>
+            <strong>Selisih berpasangan M2 vs B2 (CV ROC-AUC):</strong> <code>+0.0589</code>, CI95 <code>[0.0440, 0.0738]</code>, <code>p = 0.0004</code>.
+          </div>
+        </article>
+
+        <article class="card card--grow">
+          <h2><span>4. Tangkapan Layar Prototipe</span><span class="sec-num">04</span></h2>
+          <div class="proto-frame">
+            <img src="../outputs/cp2/prototipe_screenshot.png" alt="Tangkapan layar prototipe triase risiko gagal bayar">
+          </div>
+          <p class="caption">Antarmuka prototipe triase risiko menampilkan skor probabilitas, zona ambang (Lolos / Tinjau / Tolak), dan faktor risiko utama nasabah.</p>
+        </article>
+      </div>
+
+      <!-- COLUMN 3: UJI AWAM & ETIKA -->
+      <div class="col">
+        <article class="card">
+          <h2><span>5. Kutipan Penguji Orang Awam</span><span class="sec-num">05</span></h2>
+          <div class="pending-box">
+            [Menunggu hasil uji 3 orang awam — isi setelah uji nyata]
+          </div>
+          <ul style="margin-top: 2.8mm;">
+            <li><strong>Status:</strong> Pengujian terhadap 3 penguji non-kelas dijadwalkan sebelum 13 Desember 2026.</li>
+            <li><strong>Fokus verifikasi:</strong> Kejelasan label zona triase (<code>0.1454</code> / <code>0.2638</code>) dan keterbacaan penjelasan risiko tanpa jargon teknis berlebih.</li>
+          </ul>
+        </article>
+
+        <article class="card card--warn card--grow">
+          <h2><span>6. Batasan &amp; Etika</span><span class="sec-num">06</span></h2>
+          <ul>
+            <li><strong>Kolom sensitif (<code>SEX</code>, <code>MARRIAGE</code>):</strong> Dipertahankan demi paritas <em>benchmark</em> UCI 350, namun membawa risiko proksi ketidakadilan demografis sehingga wajib diaudit per kelompok sebelum penerapan nyata.</li>
+            <li><strong>Domain shift historis (Taiwan 2005):</strong> Pola batas kredit dan perilaku pembayaran tahun 2005 di Taiwan tidak otomatis mewakili nasabah kredit modern di Indonesia.</li>
+            <li><strong>Status kalibrasi probabilitas:</strong> Skor mentah <code>predict_proba</code> Random Forest <strong>belum dikalibrasi</strong> — hanya valid untuk pemeringkatan dan triase ambang, bukan probabilitas terkalibrasi penuh.</li>
+            <li><strong>Larangan keputusan otomatis:</strong> Model <strong>dilarang</strong> dipakai untuk persetujuan atau penolakan kredit otomatis tanpa tinjauan manusia (<em>human-in-the-loop</em>).</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <span>Artefak Model: <code>models/model.joblib</code> (v1.0.0) · Meta: <code>models/model_meta.json</code> · Metrik CP1: <code>outputs/cp1/metrics_cp1.json</code></span>
+      <span>Disusun oleh Kelompok Solid — IF24KB53-A (2026)</span>
+    </footer>
+  </main>
+</body>
+</html>

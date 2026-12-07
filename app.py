@@ -2,13 +2,16 @@
 
 Jalankan:  streamlit run app.py
 
-Logika inti (build_row, predict, drivers, decide, validate) sengaja dibuat
+Logika inti (build_row, predict, drivers, decide, validate, log_prediction) sengaja dibuat
 fungsi murni tanpa panggilan Streamlit supaya bisa diuji headless.
 Model dibaca dari models/model.joblib (bisa dioverride lewat env MODEL_PATH).
 """
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
+import json
+import math
 import os
 from pathlib import Path
 
@@ -17,6 +20,7 @@ import pandas as pd
 import streamlit as st
 
 DEFAULT_MODEL_PATH = str(Path(__file__).with_name("models") / "model.joblib")
+IDR_PER_NTD = 500
 
 FORM_FIELDS = [
     "LIMIT_BAL",
@@ -54,6 +58,14 @@ FIELD_RANGES = {
 # Isian yang nilainya kode kategori, bukan besaran nominal.
 CODE_FIELDS = ("SEX", "EDUCATION", "MARRIAGE", "PAY_0")
 
+PAY_0_LABELS = {
+    -2: "Kartu tidak dipakai bulan lalu (tanpa tagihan)",
+    -1: "Bayar lunas tepat waktu",
+    0: "Bayar minimum / dicicil (lancar)",
+    **{n: f"Telat bayar {n} bulan" for n in range(1, 8)},
+    8: "Telat bayar 8 bulan atau lebih",
+}
+
 PAY_0_HELP = (
     "-2 = kartu tidak dipakai bulan itu; -1 = lunas; 0 = hanya bayar minimum; "
     "1..8 = jumlah bulan tunggakan."
@@ -88,6 +100,18 @@ def get_artifact(path: str) -> dict:
 
 
 # ------------------------------------------------------------- pure helpers ---
+_INT_CHOICES = {
+    "SEX": (1, 2),
+    "EDUCATION": (1, 2, 3, 4),
+    "MARRIAGE": (1, 2, 3),
+}
+_INT_RANGES = {
+    "AGE": FIELD_RANGES["AGE"],
+    "PAY_0": FIELD_RANGES["PAY_0"],
+}
+_NOMINAL_RANGES = ("BILL_AMT1", "PAY_AMT1")
+
+
 def validate(values: dict) -> list[str]:
     """Kembalikan pesan galat per isian yang tidak masuk akal (kosong = valid)."""
     errors: list[str] = []
@@ -103,20 +127,58 @@ def validate(values: dict) -> list[str]:
             f"nilai sekarang {values.get('LIMIT_BAL')}."
         )
 
-    age = _num(values.get("AGE"))
-    if age is None or not 18 <= age <= 100:
-        errors.append(
-            f"Usia (AGE) harus di antara 18 dan 100 tahun; nilai sekarang {values.get('AGE')}."
-        )
+    for field, (low, high) in _INT_RANGES.items():
+        val = _num(values.get(field))
+        if val is None or not val.is_integer() or not low <= val <= high:
+            errors.append(
+                f"{FIELD_LABELS[field]} harus bilangan bulat di antara {low} dan {high}; "
+                f"nilai sekarang {values.get(field)}."
+            )
 
-    pay_0 = _num(values.get("PAY_0"))
-    if pay_0 is None or not -2 <= pay_0 <= 8:
-        errors.append(
-            "Riwayat bayar bulan terakhir (PAY_0) harus di antara -2 dan 8 "
-            f"(jumlah bulan tunggakan); nilai sekarang {values.get('PAY_0')}."
-        )
+    for field, choices in _INT_CHOICES.items():
+        val = _num(values.get(field))
+        if val is None or not val.is_integer() or int(val) not in choices:
+            errors.append(
+                f"{FIELD_LABELS[field]} harus bilangan bulat dalam {choices}; "
+                f"nilai sekarang {values.get(field)}."
+            )
+
+    for field in _NOMINAL_RANGES:
+        low, high = FIELD_RANGES[field]
+        val = _num(values.get(field))
+        if val is None or not low <= val <= high:
+            errors.append(
+                f"{FIELD_LABELS[field]} harus di antara {low} dan {high:,}; ".replace(",", ".")
+                + f"nilai sekarang {values.get(field)}."
+            )
 
     return errors
+
+
+def log_prediction(
+    p: float,
+    decision: str,
+    version: str,
+    log_path: Path | None = None,
+) -> Path:
+    """Catat ringkasan prediksi ke JSONL lokal tanpa input mentah / PII."""
+    if log_path is not None:
+        target = Path(log_path)
+    elif os.environ.get("PRED_LOG_PATH"):
+        target = Path(os.environ["PRED_LOG_PATH"])
+    else:
+        target = Path(__file__).with_name("logs") / "prediksi.jsonl"
+
+    target.parent.mkdir(parents=True, exist_ok=True)
+    record = {
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "model_version": version,
+        "probability": round(float(p), 6),
+        "decision": decision,
+    }
+    with open(target, "a", encoding="utf-8") as fh:
+        fh.write(json.dumps(record, ensure_ascii=False) + "\n")
+    return target
 
 
 def build_row(values: dict, features: list[str], defaults: dict) -> pd.DataFrame:
@@ -187,11 +249,69 @@ def drivers(artifact: dict, values: dict, top_n: int = 2) -> list[dict]:
     return scored[:top_n]
 
 
+def idr_to_ntd(amount_idr: float, rate: float = 500.0) -> float:
+    """Konversi nominal Rupiah (IDR) ke Dolar Taiwan (NT$) untuk input model."""
+    return float(amount_idr) / float(rate)
+
+
+def _format_thousands(amount: float) -> str:
+    return f"{round(float(amount)):,}".replace(",", ".")
+
+
+def format_idr(amount: float) -> str:
+    """Format nominal Rupiah dengan pemisah ribuan titik (contoh: 'Rp 25.000.000')."""
+    return f"Rp {_format_thousands(amount)}"
+
+
+def format_ntd(amount: float) -> str:
+    """Format nominal Dolar Taiwan dengan pemisah ribuan titik (contoh: 'NT$ 50.000')."""
+    return f"NT$ {_format_thousands(amount)}"
+
+
+def _nominal_preview(amount: float, use_idr: bool) -> str:
+    if use_idr:
+        return f"Terbaca: **{format_idr(amount)}** (≈ {format_ntd(idr_to_ntd(amount))})"
+    return f"Terbaca: **{format_ntd(amount)}** (≈ {format_idr(amount * IDR_PER_NTD)})"
+
+
 def _num(value) -> float | None:
+    if isinstance(value, bool):
+        return None
     try:
-        return float(value)
+        num = float(value)
     except (TypeError, ValueError):
         return None
+    return num if math.isfinite(num) else None
+
+
+def parse_nominal(text: str) -> int | None:
+    cleaned = str(text).strip().lower()
+    for prefix in ("rp", "nt$"):
+        if cleaned.startswith(prefix):
+            cleaned = cleaned[len(prefix) :].strip()
+    cleaned = cleaned.replace(".", "").replace(",", "").replace("_", "").replace(" ", "")
+    return int(cleaned) if cleaned.isdigit() else None
+
+
+def _format_field_state(key: str) -> None:
+    val = parse_nominal(st.session_state.get(key, ""))
+    if val is not None:
+        st.session_state[key] = _format_thousands(val)
+
+
+def _nominal_text_input(
+    container, label: str, key: str, default_value: int, help_text: str
+) -> int | None:
+    if key not in st.session_state:
+        st.session_state[key] = _format_thousands(default_value)
+    container.text_input(
+        label,
+        key=key,
+        help=help_text,
+        on_change=_format_field_state,
+        args=(key,),
+    )
+    return parse_nominal(st.session_state[key])
 
 
 # ----------------------------------------------------------------------- UI ---
@@ -224,67 +344,142 @@ def main() -> None:
 
     st.caption(f"Versi model: `{artifact.get('version', 'tidak diketahui')}`")
 
-    with st.form("form_pemohon"):
-        col1, col2 = st.columns(2)
+    currency = st.radio(
+        "Mata uang input",
+        options=["Rupiah (IDR)", "Dolar Taiwan (NT$)"],
+        index=0,
+        horizontal=True,
+    )
+    use_idr = currency == "Rupiah (IDR)"
+    suffix = "idr" if use_idr else "ntd"
+    invalid_nominal_msg = "Masukkan angka bulat tanpa huruf (contoh: 25.000.000)."
+    st.caption(
+        "Model ini dilatih pada data Taiwan tahun 2005 dalam Dolar Taiwan (NT$). "
+        f"Input Rupiah otomatis dikonversi memakai kurs patokan `1 NT$ = Rp {IDR_PER_NTD}` "
+        "(khusus penyaringan prototipe; daya beli antarnegara berbeda)."
+    )
 
-        limit_bal = col1.number_input(
-            "Batas kredit (LIMIT_BAL)",
-            min_value=10_000,
-            max_value=1_000_000,
-            value=50_000,
-            step=10_000,
-            help="Plafon kredit dalam NT$ (dolar Taiwan).",
-        )
-        age = col2.number_input("Usia (AGE)", min_value=18, max_value=100, value=35, step=1)
+    col1, col2 = st.columns(2)
 
-        sex = col1.selectbox(
-            "Jenis kelamin (SEX)",
-            options=[1, 2],
-            format_func=lambda v: "1 = Laki-laki" if v == 1 else "2 = Perempuan",
+    if use_idr:
+        limit_bal_raw = _nominal_text_input(
+            col1,
+            "Batas kredit (Rp)",
+            f"limit_bal_{suffix}",
+            25_000_000,
+            "Plafon maksimal kartu kredit Anda dalam Rupiah (kolom model: LIMIT_BAL).",
         )
-        education = col2.selectbox(
-            "Pendidikan (EDUCATION)",
-            options=[1, 2, 3, 4],
-            format_func=lambda v: {
-                1: "1 = S3 (pascasarjana)",
-                2: "2 = S1 (universitas)",
-                3: "3 = SMA",
-                4: "4 = Lainnya",
-            }[v],
+    else:
+        limit_bal_raw = _nominal_text_input(
+            col1,
+            "Batas kredit (NT$)",
+            f"limit_bal_{suffix}",
+            50_000,
+            "Plafon maksimal kartu kredit dalam Dolar Taiwan (kolom model: LIMIT_BAL).",
         )
+    col1.caption(
+        _nominal_preview(limit_bal_raw, use_idr)
+        if limit_bal_raw is not None
+        else invalid_nominal_msg
+    )
+    age = col2.number_input(
+        "Usia",
+        min_value=18,
+        max_value=100,
+        value=35,
+        step=1,
+        help="Usia pemohon dalam tahun, minimal 18 tahun (kolom model: AGE).",
+    )
 
-        marriage = col1.selectbox(
-            "Status pernikahan (MARRIAGE)",
-            options=[1, 2, 3],
-            format_func=lambda v: {1: "1 = Menikah", 2: "2 = Lajang", 3: "3 = Lainnya"}[v],
-        )
-        pay_0 = col2.selectbox(
-            "Riwayat bayar bulan terakhir (PAY_0)",
-            options=list(range(-2, 9)),
-            index=2,
-            help=PAY_0_HELP,
-        )
+    sex = col1.selectbox(
+        "Jenis kelamin",
+        options=[1, 2],
+        format_func=lambda v: "Laki-laki" if v == 1 else "Perempuan",
+        help="Jenis kelamin pemohon (kolom model: SEX).",
+    )
+    education = col2.selectbox(
+        "Pendidikan terakhir",
+        options=[1, 2, 3, 4],
+        format_func=lambda v: {
+            1: "Pascasarjana (S2/S3)",
+            2: "Sarjana (S1/Diploma)",
+            3: "SMA / sederajat",
+            4: "Lainnya",
+        }[v],
+        help="Jenjang pendidikan terakhir (kolom model: EDUCATION).",
+    )
 
-        bill_amt1 = col1.number_input(
-            "Tagihan terakhir (BILL_AMT1)",
-            min_value=0,
-            max_value=1_000_000,
-            value=int(defaults.get("BILL_AMT1", 0)),
-            step=1_000,
-            help="Sisa tagihan bulan terakhir (NT$).",
-        )
-        pay_amt1 = col2.number_input(
-            "Pembayaran terakhir (PAY_AMT1)",
-            min_value=0,
-            max_value=1_000_000,
-            value=int(defaults.get("PAY_AMT1", 0)),
-            step=1_000,
-            help="Nominal yang dibayar bulan terakhir (NT$).",
-        )
+    marriage = col1.selectbox(
+        "Status pernikahan",
+        options=[1, 2, 3],
+        format_func=lambda v: {
+            1: "Menikah",
+            2: "Lajang / belum menikah",
+            3: "Lainnya",
+        }[v],
+        help="Status pernikahan saat ini (kolom model: MARRIAGE).",
+    )
+    pay_0 = col2.selectbox(
+        "Riwayat bayar bulan terakhir",
+        options=list(range(-2, 9)),
+        index=1,
+        format_func=lambda v: PAY_0_LABELS[v],
+        help="Status pembayaran tagihan bulan terakhir (kolom model: PAY_0).",
+    )
 
-        submitted = st.form_submit_button("Hitung risiko", type="primary")
+    if use_idr:
+        bill_amt1_raw = _nominal_text_input(
+            col1,
+            "Tagihan bulan terakhir (Rp)",
+            f"bill_amt1_{suffix}",
+            int(defaults.get("BILL_AMT1", 0)) * IDR_PER_NTD,
+            "Total tagihan pada bulan terakhir dalam Rupiah (kolom model: BILL_AMT1).",
+        )
+        pay_amt1_raw = _nominal_text_input(
+            col2,
+            "Pembayaran bulan terakhir (Rp)",
+            f"pay_amt1_{suffix}",
+            int(defaults.get("PAY_AMT1", 0)) * IDR_PER_NTD,
+            "Nominal yang dibayar pada bulan terakhir dalam Rupiah (kolom model: PAY_AMT1).",
+        )
+    else:
+        bill_amt1_raw = _nominal_text_input(
+            col1,
+            "Tagihan bulan terakhir (NT$)",
+            f"bill_amt1_{suffix}",
+            int(defaults.get("BILL_AMT1", 0)),
+            "Total tagihan pada bulan terakhir dalam Dolar Taiwan (kolom model: BILL_AMT1).",
+        )
+        pay_amt1_raw = _nominal_text_input(
+            col2,
+            "Pembayaran bulan terakhir (NT$)",
+            f"pay_amt1_{suffix}",
+            int(defaults.get("PAY_AMT1", 0)),
+            "Nominal yang dibayar pada bulan terakhir dalam Dolar Taiwan (kolom model: PAY_AMT1).",
+        )
+    col1.caption(
+        _nominal_preview(bill_amt1_raw, use_idr)
+        if bill_amt1_raw is not None
+        else invalid_nominal_msg
+    )
+    col2.caption(
+        _nominal_preview(pay_amt1_raw, use_idr)
+        if pay_amt1_raw is not None
+        else invalid_nominal_msg
+    )
+
+    submitted = st.button("Hitung risiko", type="primary")
 
     if submitted:
+        def _to_ntd(raw: int | None) -> float | None:
+            if raw is None:
+                return None
+            return idr_to_ntd(raw) if use_idr else raw
+
+        limit_bal = _to_ntd(limit_bal_raw)
+        bill_amt1 = _to_ntd(bill_amt1_raw)
+        pay_amt1 = _to_ntd(pay_amt1_raw)
+
         values = {
             "LIMIT_BAL": limit_bal,
             "AGE": age,
@@ -304,6 +499,10 @@ def main() -> None:
 
         p = predict(artifact, values)
         action = decide(p, threshold_review, threshold_reject)
+        try:
+            log_prediction(p, action, str(artifact.get("version", "tidak diketahui")))
+        except OSError:
+            pass
 
         metric_col, action_col = st.columns([1, 2])
         with metric_col:
@@ -315,6 +514,14 @@ def main() -> None:
                 st.warning(f"Keputusan: **{action}**")
             else:
                 st.error(f"Keputusan: **{action}**")
+
+        if use_idr:
+            st.caption(
+                "Konversi ke skala model (NT$): "
+                f"Batas kredit = {format_ntd(limit_bal)}, "
+                f"Tagihan = {format_ntd(bill_amt1)}, "
+                f"Pembayaran = {format_ntd(pay_amt1)}."
+            )
 
         st.caption(
             "Ambang keputusan adalah setelan kebijakan bisnis, bukan kebenaran mutlak: "
@@ -349,6 +556,14 @@ def main() -> None:
 
     st.divider()
     st.caption(DISCLAIMER)
+    with st.expander("Catatan etika & atribut sensitif (SEX, MARRIAGE)"):
+        st.markdown(
+            "Kolom `SEX` dan `MARRIAGE` dipertahankan dari dataset historis Taiwan 2005 "
+            "(UCI 350) agar fitur selaras dengan artefak latih dan tolok ukur evaluasi. "
+            "Keduanya dapat berperan sebagai proksi sosial-ekonomi, sehingga prototipe ini "
+            "hanya berfungsi sebagai alat bantu penyaringan awal — bukan penolakan otomatis. "
+            "Risiko keadilan (fairness) dan proksi dijelaskan lebih lanjut di `README.md`."
+        )
 
 
 if __name__ == "__main__":
