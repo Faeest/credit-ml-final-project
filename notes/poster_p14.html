@@ -359,14 +359,15 @@
             <li><strong>Pengguna target:</strong> Analis kredit / <em>underwriter</em> yang menyaring permohonan atau profil tagihan berisiko gagal bayar bulan berikutnya (<code>default = 1</code>).</li>
             <li><strong>Asimetri biaya bisnis:</strong> <em>False Negative</em> (meloloskan calon gagal bayar) menimbulkan kerugian pokok kredit jauh lebih tinggi daripada <em>False Positive</em> (biaya tinjauan manual).</li>
             <li><strong>Pendorong risiko teratas (<em>top drivers</em>):</strong> <code>PAY_0</code> (<code>0.0817</code>), <code>LIMIT_BAL</code> (<code>0.0259</code>), <code>PAY_2</code> (<code>0.0149</code>), <code>PAY_3</code> (<code>0.0113</code>), <code>BILL_AMT1</code> (<code>0.0112</code>).</li>
+            <li><strong>Alasan ambang tinjau <code>0.1454</code> (~0,15) &amp; biaya salah tanda:</strong> Dipilih untuk mengejar target <strong>OOF Recall ≥ 0,80</strong> (<code>0,8002</code>) agar mayoritas calon gagal bayar terjaring. Dampaknya, <code>50,9%</code> nasabah masuk antrean tinjau (presisi <code>34,8%</code>): sekitar <strong>65,2% yang ditandai adalah <em>False Positive</em></strong> dengan biaya hanya <strong>waktu tinjauan manual analis</strong>, jauh lebih murah daripada meloloskan <em>False Negative</em> (<code>20%</code> kasus gagal bayar) yang menanggung <strong>kerugian pokok pinjaman</strong>.</li>
           </ul>
           <div class="zone-row">
             <div class="zone">
-              <strong>Tinjau (OOF Recall ≥ 0.80)</strong><br>
+              <strong>Tinjau (OOF Recall 0.800 · Flagged 50,9%)</strong><br>
               <code>threshold_review = 0.1454</code>
             </div>
             <div class="zone zone--reject">
-              <strong>Tolak (OOF F1-maks)</strong><br>
+              <strong>Tolak (OOF F1-maks · Flagged 25,3%)</strong><br>
               <code>threshold_reject = 0.2638</code>
             </div>
           </div>
@@ -480,13 +481,14 @@
       <!-- COLUMN 3: UJI AWAM & ETIKA -->
       <div class="col">
         <article class="card">
-          <h2><span>5. Kutipan Penguji Orang Awam</span><span class="sec-num">05</span></h2>
-          <div class="pending-box">
-            [Menunggu hasil uji 3 orang awam — isi setelah uji nyata]
-          </div>
-          <ul style="margin-top: 2.8mm;">
-            <li><strong>Status:</strong> Pengujian terhadap 3 penguji non-kelas dijadwalkan sebelum 13 Desember 2026.</li>
-            <li><strong>Fokus verifikasi:</strong> Kejelasan label zona triase (<code>0.1454</code> / <code>0.2638</code>) dan keterbacaan penjelasan risiko tanpa jargon teknis berlebih.</li>
+          <h2><span>5. Kutipan Penguji Orang Awam (n = 3)</span><span class="sec-num">05</span></h2>
+          <ul>
+            <li><strong>Fulla (Mahasiswa Sem. 3):</strong> <em>“Label ‘Tinjau manual’ dan persentasenya gampang dibaca, tinggal dijelasin singkat kenapa batas 15% sudah masuk tinjau.”</em></li>
+            <li><strong>Pak Purnama (Bapak Kos):</strong> <em>“Enak karena nominalnya pakai Rupiah, terus tabel dua faktor teratas bikin kelihatan kenapa skornya tinggi.”</em></li>
+            <li><strong>Hafidz (Mahasiswa S2 Sastra):</strong> <em>“Jelas ini buat bantu saring awal, bukan langsung nolak orang. Penjelasan batas 0,15 dan 0,26 bagusnya dibikin satu kalimat pendek.”</em></li>
+          </ul>
+          <ul style="margin-top: 2.2mm;">
+            <li><strong>Kesimpulan uji (12–13 Des 2026):</strong> Ketiga penguji non-kelas memahami alur 8 isian Rupiah, zona <em>Setujui / Tinjau manual / Tolak</em>, dan tabel 2 faktor pendorong tanpa jargon ML.</li>
           </ul>
         </article>
 

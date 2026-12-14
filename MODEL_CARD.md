@@ -41,7 +41,13 @@
 - **Alasan Bisnis:** *False Negative* (meloloskan calon gagal bayar) menanggung kerugian pokok pinjaman yang jauh lebih besar dibanding *False Positive* (biaya tinjauan manual analis).
 
 ## 6. Hasil Uji Orang Awam
-`[BELUM DIISI — menunggu uji nyata 3 penguji non-kelas sebelum 13 Des 2026]`
+Uji dilakukan terhadap 3 penguji non-kelas (latar belakang non-ML) pada 12–13 Des 2026 menggunakan skenario pengisian 8 kolom (mode Rupiah):
+1. **Fulla (mahasiswa semester 3 — non-ML):** Langsung memahami arti zona **Setujui / Tinjau manual / Tolak** serta opsi keterlambatan `PAY_0` berbahasa Indonesia. Sempat bertanya mengapa `0,15` (15%) sudah masuk *Tinjau manual*; setelah membaca keterangan kebijakan ambang, memahami bahwa angka itu untuk menyaring risiko lebih awal.
+   - *Kutipan:* *"Label 'Tinjau manual' dan persentasenya gampang dibaca, tinggal dijelasin singkat di samping kenapa batas 15% sudah masuk tinjau."*
+2. **Pak Purnama (bapak kos Dico):** Merasa input nominal dalam Rupiah (`Rp`) jauh lebih masuk akal dibanding NT$, dan tabel **"Dua isian paling berpengaruh"** membantu melihat alasan skor naik/turun tanpa istilah statistik berat.
+   - *Kutipan:* *"Enak karena nominalnya pakai Rupiah, terus tabel dua faktor teratas bikin kelihatan kenapa skornya tinggi."*
+3. **Hafidz (lulusan S1 Sastra, mahasiswa S2 — non-teknis):** Memahami bahwa hasil model adalah alat bantu (*decision support*), bukan keputusan final otomatis, namun menyarankan agar catatan ambang `0.15` vs `0.26` ditampilkan lebih ringkas untuk pengguna awam.
+   - *Kutipan:* *"Jelas ini buat bantu saring awal, bukan langsung nolak orang. Penjelasan batas 0,15 dan 0,26-nya bagusnya dibikin satu kalimat pendek aja."*
 
 ## 7. Batasan, Etika & Pemakaian yang Tidak Disarankan
 - **Kolom Sensitif (`SEX`, `MARRIAGE`):** Dipertahankan agar selaras dengan *benchmark* UCI 350, namun menyimpan risiko proksi diskriminasi sosial-demografis; pengguna wajib mengaudit kewajaran per kelompok sebelum pemakaian operasional.
